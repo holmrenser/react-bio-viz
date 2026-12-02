@@ -31,9 +31,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - uses: astral-sh/setup-uv@v7
       - run: pnpm install --frozen-lockfile
-      - name: Build the library and the site
-        run: pnpm run docs
+      - run: pnpm build
+      - name: Export the example notebooks
+        run: pnpm docs:notebooks
+      - name: Build the site
+        run: pnpm --filter @react-bio-viz/docs build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/docs/dist

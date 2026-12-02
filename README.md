@@ -98,8 +98,8 @@ widget
 ```
 
 The [example notebook](packages/python/examples/tour.ipynb) takes an alignment through
-distances and a neighbour-joining tree, with all three views linked. See also
-[`packages/python/README.md`](packages/python/README.md).
+distances and a neighbour-joining tree; [Linked views](packages/python/examples/linked_views.ipynb)
+links the three. See also [`packages/python/README.md`](packages/python/README.md).
 
 ## Documentation
 

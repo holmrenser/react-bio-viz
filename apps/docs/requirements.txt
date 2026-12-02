@@ -1,0 +1,4 @@
+# What apps/docs/scripts/render_notebooks.py needs besides packages/python itself.
+ipykernel
+nbconvert==7.17.2
+nj_py==0.1.0
