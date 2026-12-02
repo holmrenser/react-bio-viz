@@ -1,6 +1,6 @@
 ---
 title: Example notebook
-description: A tour of the widgets in Jupyter — an alignment, distances and a tree computed in Python, all linked.
+description: A tour of the widgets in Jupyter — an alignment, distances and a tree computed with nj.rs, all linked.
 sidebar:
   order: 2
 ---
@@ -12,8 +12,8 @@ import matrixShot from "../../../assets/jupyter/notebook-matrix.png";
 import geneShot from "../../../assets/jupyter/notebook-gene.png";
 
 The [tour notebook](https://github.com/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb)
-loads a 24-sequence protein alignment and explores it with the widgets. It computes p-distances and
-a neighbour-joining tree in plain Python, then links all three views.
+loads a 24-sequence protein alignment and explores it with the widgets. It computes distances and
+a neighbour-joining tree with [nj.rs](https://github.com/holmrenser/nj.rs), then links all three views.
 
 <LinkButton href="https://github.com/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb" icon="github">View on GitHub</LinkButton>
 <LinkButton href="https://nbviewer.org/github/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb" variant="secondary">Open in nbviewer</LinkButton>
@@ -22,7 +22,7 @@ To run it, clone the repository and open `packages/python/examples/tour.ipynb`. 
 next to it in `data/`.
 
 ```bash
-pip install react-bio-viz jupyterlab
+pip install react-bio-viz nj_py jupyterlab
 jupyter lab packages/python/examples/tour.ipynb
 ```
 
@@ -53,17 +53,30 @@ to rename it, hover a label for its ×, or select columns and press <kbd>Delete<
 
 ## 4. Distances, linked to the alignment
 
-p-distances computed in Python go into a `DistanceMatrix`. One `traitlets.link` on `row_order`
-keeps it in step with the alignment.
+[`nj_py`](https://pypi.org/project/nj_py/) takes the same records as `MSA`. Its distances, under the
+LG model for proteins, go into a `DistanceMatrix`. One `traitlets.link` on `row_order` keeps it in
+step with the alignment.
 
-<Image src={matrixShot} alt="The DistanceMatrix widget showing pairwise p-distances" />
+```python
+distances = distance_matrix(records, substitution_model="Lg")
+matrix = DistanceMatrix(labels=distances["names"], matrix=distances["matrix"])
+```
+
+<Image src={matrixShot} alt="The DistanceMatrix widget showing pairwise LG distances" />
 
 ## 5. A tree that orders the rows
 
-A short neighbour-joining implementation turns the distances into a tree. `traitlets.dlink` from
-its `leaf_order` makes the alignment rows (and so the matrix) follow the tree. Drag a node to
-rotate it, or past the top or bottom to reroot. Clicks report the node, its leaves and
-its descendants to a Python callback.
+`nj` builds a neighbour-joining tree with bootstrap support, and `parse_newick` turns its Newick
+output into the tree `PhyloTree` draws:
+
+```python
+result = nj(records, substitution_model="Lg", n_bootstrap_samples=100)
+tree = parse_newick(result["newick"])
+```
+
+`traitlets.dlink` from the tree's `leaf_order` makes the alignment rows (and so the matrix) follow
+the tree. Drag a node to rotate it, or past the top or bottom to reroot. Clicks report the node, its
+leaves and its descendants to a Python callback.
 
 <Image src={treeShot} alt="The PhyloTree widget with a neighbour-joining tree" />
 

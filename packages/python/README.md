@@ -98,8 +98,9 @@ so React ships once in the wheel rather than once per widget.
 
 ## Example notebook
 
-[`examples/tour.ipynb`](examples/tour.ipynb) loads an alignment, computes p-distances and a
-neighbour-joining tree in plain Python, and links all three views. Documentation:
+[`examples/tour.ipynb`](examples/tour.ipynb) loads an alignment, computes distances and a
+neighbour-joining tree with [nj.rs](https://github.com/holmrenser/nj.rs) (`pip install nj_py`), and
+links all three views. Documentation:
 <https://holmrenser.github.io/react-bio-viz/python/>.
 
 ## Development
