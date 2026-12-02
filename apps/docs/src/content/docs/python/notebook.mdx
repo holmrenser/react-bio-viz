@@ -1,6 +1,6 @@
 ---
 title: Example notebook
-description: A tour of the widgets in Jupyter — an alignment, distances and a tree computed with nj.rs, all linked.
+description: Everyday use of the widgets in Jupyter — an alignment, distances and a tree computed with nj.rs, and a gene.
 sidebar:
   order: 2
 ---
@@ -11,78 +11,72 @@ import treeShot from "../../../assets/jupyter/notebook-tree.png";
 import matrixShot from "../../../assets/jupyter/notebook-matrix.png";
 import geneShot from "../../../assets/jupyter/notebook-gene.png";
 
-The [tour notebook](https://github.com/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb)
-loads a 24-sequence protein alignment and explores it with the widgets. It computes distances and
-a neighbour-joining tree with [nj.rs](https://github.com/holmrenser/nj.rs), then links all three views.
+The tour notebook looks at a 24-sequence protein alignment, computes distances and a
+neighbour-joining tree with [nj.rs](https://github.com/holmrenser/nj.rs), and shows a gene model.
+The interactive version is the notebook exported to HTML: its widgets are the real components, with
+no Python running behind them.
 
-<LinkButton href="https://github.com/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb" icon="github">View on GitHub</LinkButton>
-<LinkButton href="https://nbviewer.org/github/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb" variant="secondary">Open in nbviewer</LinkButton>
+<LinkButton href="../../notebooks/tour.html" icon="right-arrow">Open the interactive notebook</LinkButton>
+<LinkButton href="https://github.com/holmrenser/react-bio-viz/blob/main/packages/python/examples/tour.ipynb" icon="github" variant="secondary">View on GitHub</LinkButton>
 
-To run it, clone the repository and open `packages/python/examples/tour.ipynb`. Its data files sit
-next to it in `data/`.
+To run it yourself, clone the repository and open `packages/python/examples/tour.ipynb`. Its data
+files sit next to it in `data/`.
 
 ```bash
 pip install react-bio-viz nj_py jupyterlab
 jupyter lab packages/python/examples/tour.ipynb
 ```
 
-The screenshots below are from the notebook running in JupyterLab.
-
-## 1. Explore an alignment
+## 1. An alignment
 
 `read_fasta` loads the records and `MSA` shows them, here with conservation and logo tracks. Pan,
 zoom, select and drag labels as in the [live examples](../../components/multiple-sequence-alignment/).
 
-<Image src={msaShot} alt="The MSA widget in JupyterLab, with conservation and sequence-logo tracks" />
-
-## 2. Read, drive and observe state
-
-The notebook reads `msa.selection` after you select something. It prints each new selection into an
-`Output` widget as it happens, and then drives the view from Python:
-
 ```python
-msa.viewport = {**msa.viewport, "x0": 100, "x1": 160}
-msa.options = {**msa.options, "colorStyle": "AA Zappo"}
-msa.selection = {"rows": [], "columns": list(range(120, 130))}
+records = read_fasta("data/aux_iaa.fasta")
+MSA(msa=records, options={"tracks": ["conservation", "logo"]})
 ```
 
-## 3. Edit
+<Image src={msaShot} alt="The MSA widget, with conservation and sequence-logo tracks" />
 
-Rename, row-removal and column-removal callbacks apply each edit to `msa.msa`. Double-click a label
-to rename it, hover a label for its ×, or select columns and press <kbd>Delete</kbd>.
-
-## 4. Distances, linked to the alignment
+## 2. Distances
 
 [`nj_py`](https://pypi.org/project/nj_py/) takes the same records as `MSA`. Its distances, under the
-LG model for proteins, go into a `DistanceMatrix`. One `traitlets.link` on `row_order` keeps it in
-step with the alignment.
+LG model for proteins, go into a `DistanceMatrix`.
 
 ```python
 distances = distance_matrix(records, substitution_model="Lg")
-matrix = DistanceMatrix(labels=distances["names"], matrix=distances["matrix"])
+DistanceMatrix(labels=distances["names"], matrix=distances["matrix"])
 ```
 
 <Image src={matrixShot} alt="The DistanceMatrix widget showing pairwise LG distances" />
 
-## 5. A tree that orders the rows
+## 3. A tree
 
 `nj` builds a neighbour-joining tree with bootstrap support, and `parse_newick` turns its Newick
-output into the tree `PhyloTree` draws:
+output into the tree `PhyloTree` draws. Drag a node to rotate the tree, or past the top or bottom to
+reroot it.
 
 ```python
 result = nj(records, substitution_model="Lg", n_bootstrap_samples=100)
 tree = parse_newick(result["newick"])
+PhyloTree(tree=tree, interactive=True)
 ```
 
-`traitlets.dlink` from the tree's `leaf_order` makes the alignment rows (and so the matrix) follow
-the tree. Drag a node to rotate it, or past the top or bottom to reroot. Clicks report the node, its
-leaves and its descendants to a Python callback.
+nj.rs reports support as a count of replicates. The notebook also scales it to the 0–1 values
+`PhyloTree` shades branches by.
 
 <Image src={treeShot} alt="The PhyloTree widget with a neighbour-joining tree" />
 
-## 6. Newick, and genes
+## 4. A gene
 
-`to_newick` and `parse_newick` round-trip the tree, and a `GeneModel` shows the transcripts, exons
-and CDSs of a gene.
+A `GeneModel` shows the transcripts, exons and CDSs of a gene.
 
 <Image src={geneShot} alt="The GeneModel widget" />
+
+## 5. Share it
+
+`jupyter nbconvert --to html --execute tour.ipynb` exports the notebook with its widgets still
+interactive.
+
+To link widgets together and respond to them from Python, continue with [Linked views](../linked-views/).

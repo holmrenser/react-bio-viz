@@ -1,0 +1,58 @@
+---
+title: Linked views
+description: Advanced use of the widgets in Jupyter — linking views, and reading, driving and responding to their state from Python.
+sidebar:
+  order: 3
+---
+import { Aside, LinkButton } from "@astrojs/starlight/components";
+
+This notebook is for building something interactive on top of the widgets: an alignment, a distance
+matrix and a tree that follow each other, and Python code that reacts to what you do in them. Start
+with the [example notebook](../notebook/) for everyday use.
+
+<LinkButton href="../../notebooks/linked_views.html" icon="right-arrow">Open the interactive notebook</LinkButton>
+<LinkButton href="https://github.com/holmrenser/react-bio-viz/blob/main/packages/python/examples/linked_views.ipynb" icon="github" variant="secondary">View on GitHub</LinkButton>
+
+<Aside>
+  In the interactive version, the widgets and the links between them work. Printed output and edits
+  (renaming, removing rows or columns) run in Python, so they need a live kernel.
+</Aside>
+
+To run it yourself, clone the repository and open `packages/python/examples/linked_views.ipynb`.
+
+```bash
+pip install react-bio-viz nj_py jupyterlab
+jupyter lab packages/python/examples/linked_views.ipynb
+```
+
+## Link views
+
+The alignment and the matrix share a `row_order`, and the tree's `leaf_order` drives both. Drag a
+node in the tree, and the rows follow.
+
+```python
+from ipywidgets import jsdlink, jslink
+
+jslink((msa, "row_order"), (matrix, "row_order"))
+jsdlink((phylo, "leaf_order"), (msa, "row_order"))
+```
+
+These run in the browser, which is why they work in the exported page. With a live kernel,
+[`traitlets.link` and `traitlets.dlink`](../#linking-widgets) do the same in Python.
+
+## Read, observe and drive state
+
+The notebook reads `msa.selection` after you select something, prints each new selection into an
+`Output` widget, and drives the view from Python:
+
+```python
+msa.viewport = {**msa.viewport, "x0": 100, "x1": 160}
+msa.options = {**msa.options, "colorStyle": "AA Zappo"}
+msa.selection = {"rows": [], "columns": list(range(120, 130))}
+```
+
+## Respond to clicks and edits
+
+Clicks in the tree report the node, its leaves and its descendants to a Python callback. Rename,
+row-removal and column-removal callbacks apply each edit to `msa.msa`. See
+[Events](../#events) for all of them.

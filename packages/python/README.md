@@ -96,11 +96,17 @@ so React ships once in the wheel rather than once per widget.
 `PhyloTree`'s layout trait is `tree_layout` (ipywidgets reserves `layout` for a widget's CSS layout);
 `PhyloTree(layout="radial")` is accepted as a shorthand.
 
-## Example notebook
+## Example notebooks
 
-[`examples/tour.ipynb`](examples/tour.ipynb) loads an alignment, computes distances and a
-neighbour-joining tree with [nj.rs](https://github.com/holmrenser/nj.rs) (`pip install nj_py`), and
-links all three views. Documentation:
+Both use [nj.rs](https://github.com/holmrenser/nj.rs) (`pip install nj_py`) for distances and
+neighbour-joining trees.
+
+- [`examples/tour.ipynb`](examples/tour.ipynb): everyday use. Look at an alignment, its distances and
+  tree, and a gene.
+- [`examples/linked_views.ipynb`](examples/linked_views.ipynb): advanced use. Link widgets to each
+  other, and read, drive and respond to their state from Python.
+
+Documentation, with both notebooks as interactive pages:
 <https://holmrenser.github.io/react-bio-viz/python/>.
 
 ## Development

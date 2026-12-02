@@ -16,6 +16,7 @@
     "lint": "pnpm -r --filter=./packages/* --filter=./apps/* lint",
     "dev": "pnpm --filter ./apps/demo dev",
     "docs": "pnpm build && pnpm --filter @react-bio-viz/docs build",
+    "docs:notebooks": "uv run --isolated --no-project --with ./packages/python --with-requirements apps/docs/requirements.txt -- python apps/docs/scripts/render_notebooks.py",
     "docs:dev": "pnpm --filter @react-bio-viz/docs dev"
   },
   "devDependencies": {

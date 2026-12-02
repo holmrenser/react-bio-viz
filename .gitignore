@@ -111,3 +111,6 @@ dist
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Example notebooks exported as HTML by apps/docs/scripts/render_notebooks.py
+apps/docs/public/notebooks/

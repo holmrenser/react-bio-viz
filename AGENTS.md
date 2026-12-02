@@ -131,6 +131,9 @@ props. Don't invent another convention; load the `bio-viz-conventions` skill
   `pnpm docs:dev` serves it with live reload. (`pnpm docs` is a pnpm built-in that never runs the
   script.) Set `DOCS_SEARCH=false` where Pagefind's native binary can't run (linux-arm64 with
   16K/64K memory pages).
+- `pnpm docs:notebooks` (after `pnpm build`; needs `uv`) executes the notebooks in
+  `packages/python/examples` and exports them, with live widgets, to the gitignored
+  `apps/docs/public/notebooks/`. The docs workflow runs it, so a failing cell fails the build.
 - Python, from `packages/python`: `uv pip install -e ".[dev]"`, then `pytest`.
 
 ## Documentation
